@@ -1,0 +1,64 @@
+name: Build ARM64 .deb
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-arm64-deb:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev fakeroot libxcb-xinerama0
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install "unifypy[schema]"
+
+      - name: Build Debian package
+        run: unifypy . --config "build (Copie).json" --entry main.py --format deb --clean --verbose
+
+      - name: Verify and stage ARM64 package
+        run: |
+          mkdir -p artifacts
+          find . -type f -name '*.deb' \
+            -not -path './.git/*' \
+            -not -path './.venv/*' \
+            -exec cp -- {} artifacts/ \;
+          packages=$(find artifacts -maxdepth 1 -type f -name '*.deb' -print)
+          test -n "$packages" || { echo 'No .deb package was produced'; exit 1; }
+          for package in $packages; do
+            architecture=$(dpkg-deb --field "$package" Architecture)
+            echo "$package: $architecture"
+            test "$architecture" = arm64 || {
+              echo "Expected arm64 package, got $architecture"
+              exit 1
+            }
+          done
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoScolaire-deb-arm64
+          path: artifacts/*.deb
+          if-no-files-found: error
+          retention-days: 14
