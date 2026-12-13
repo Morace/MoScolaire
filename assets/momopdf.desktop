@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MomoPDF Edit
+Comment=Éditeur PDF
+Exec=python3 "/home/morace/pdf_editor/main.py"
+Icon=/home/morace/pdf_editor/assets/icon.png
+Terminal=false
+Categories=Office;Graphics;
+StartupWMClass=momopdf-edit

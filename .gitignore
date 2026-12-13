@@ -1,0 +1,30 @@
+# Environnements virtuels
+venv/
+.venv/
+env/
+
+# Fichiers Python mis en cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Dossiers de build (UnifyPy / PyInstaller)
+build/
+dist/
+*.spec
+build.json
+
+# Base de données locale et sauvegardes (Très important !)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Fichiers systèmes (macOS, Windows, Linux)
+.DS_Store
+Thumbs.db
+*.swp
+
+# Fichiers de configuration locaux
+.vscode/
+.idea/
