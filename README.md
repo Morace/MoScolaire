@@ -18,10 +18,21 @@ Logiciel de bureau gratuit de calcul des moyennes scolaires et de génération d
 - openpyxl (Import/Export Excel)
 
 ## Installation
-(Explique ici comment lancer le projet : pip install -r requirements.txt, python main.py)
+## 👨‍💻 Installation pour les développeurs
 
-## Téléchargement
-Les versions compilées pour Windows (.exe) et Ubuntu (.deb) sont disponibles dans la section [Releases](lien vers tes releases GitHub).
+Si vous souhaitez modifier le code, contribuer au projet ou compiler le logiciel vous-même, voici la procédure à suivre :
+
+### Prérequis
+- **Python 3.10 ou supérieur**
+- **Git**
+- Un terminal (ou l'invite de commande sous Windows)
+
+### Étapes d'installation
+
+1. **Cloner le dépôt :**
+   ```bash
+   git clone https://github.com/Morace/MoScolaire.git
+   cd MoScolaire
 
 ## Auteur
 Développé par [Romain Morace] avec l'aide de l'IA DeepSeek.
