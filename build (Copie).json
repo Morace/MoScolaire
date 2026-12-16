@@ -13,6 +13,28 @@
         "maintainer": "FAGBEMILO Romain <moraceelegbele@gmail.com>",
         "depends": ["python3", "libxcb-xinerama0"]
       }
+    },
+    "windows": {
+      "format": "exe",
+      "pyinstaller": {
+        "windowed": true
+      },
+      "inno_setup": {
+        "languages": ["french", "english"],
+        "create_desktop_icon": true,
+        "create_start_menu_icon": true,
+        "run_after_install": true
+      }
+    },
+    "macos": {
+      "format": "dmg",
+      "bundle_identifier": "com.moscolaire.app",
+      "category": "public.app-category.education",
+      "dmg": {
+        "volname": "MoScolaire",
+        "window_size": [600, 420],
+        "icon_size": 100
+      }
     }
   }
 }

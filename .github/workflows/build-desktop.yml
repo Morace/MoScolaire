@@ -1,0 +1,107 @@
+name: Build Windows and macOS
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            architecture: x64
+            runner: windows-2025
+            format: exe
+            extension: exe
+          - platform: windows
+            architecture: arm64
+            runner: windows-11-arm
+            format: exe
+            extension: exe
+          - platform: macos
+            architecture: x64
+            runner: macos-15-intel
+            format: dmg
+            extension: dmg
+          - platform: macos
+            architecture: arm64
+            runner: macos-15
+            format: dmg
+            extension: dmg
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install "unifypy[schema]"
+
+      - name: Build native installer
+        run: unifypy . --config "build (Copie).json" --entry main.py --format "${{ matrix.format }}" --clean --verbose
+
+      - name: Verify architecture and stage installer
+        env:
+          EXPECTED_ARCH: ${{ matrix.architecture }}
+          PACKAGE_EXTENSION: ${{ matrix.extension }}
+        run: |
+          python - <<'PY'
+          import os
+          import platform
+          import shutil
+          from pathlib import Path
+
+          def normalize_arch(value):
+              value = value.lower()
+              return "x64" if value in {"amd64", "x86_64", "x64"} else value
+
+          expected = normalize_arch(os.environ["EXPECTED_ARCH"])
+          actual = normalize_arch(platform.machine())
+          if actual != expected:
+              raise SystemExit(f"Expected {expected} runner, got {platform.machine()}")
+
+          root = Path.cwd()
+          artifacts = root / "artifacts"
+          artifacts.mkdir(exist_ok=True)
+          suffix = "." + os.environ["PACKAGE_EXTENSION"].lower()
+          excluded = {".git", ".venv", "artifacts"}
+          packages = [
+              path for path in root.rglob("*")
+              if path.is_file()
+              and path.suffix.lower() == suffix
+              and not excluded.intersection(path.relative_to(root).parts)
+          ]
+          if not packages:
+              raise SystemExit(f"No {suffix} installer was produced")
+          for package in packages:
+              destination = artifacts / package.name
+              if destination.exists():
+                  raise SystemExit(f"Duplicate installer name: {package.name}")
+              shutil.copy2(package, destination)
+              print(f"Staged {package} ({actual})")
+          PY
+        shell: bash
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoScolaire-${{ matrix.platform }}-${{ matrix.architecture }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 14

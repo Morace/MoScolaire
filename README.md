@@ -33,6 +33,13 @@ Si vous souhaitez modifier le code, contribuer au projet ou compiler le logiciel
    ```bash
    git clone https://github.com/Morace/MoScolaire.git
    cd MoScolaire
+   ```
+
+## Compilation et téléchargements
+
+Les workflows GitHub Actions compilent les paquets Linux ARM64 (`.deb`), Windows x64 et ARM64 (`.exe`), ainsi que macOS Intel et Apple Silicon (`.dmg`) lors d'un push sur `main`, d'une pull request ou d'un lancement manuel.
+
+Pour lancer une compilation manuellement, ouvrez l'onglet **Actions**, sélectionnez le workflow voulu, puis cliquez sur **Run workflow**. Une fois le build terminé, téléchargez l'archive correspondante dans **Artifacts**. Les artefacts sont conservés 14 jours.
 
 ## Auteur
 Développé par [Romain Morace] avec l'aide de l'IA DeepSeek.
