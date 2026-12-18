@@ -53,6 +53,10 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install "unifypy[schema]"
 
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        run: choco install innosetup --yes --no-progress
+
       - name: Build native installer
         run: unifypy . --config "build (Copie).json" --entry main.py --format "${{ matrix.format }}" --clean --verbose
 
