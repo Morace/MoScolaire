@@ -51,16 +51,29 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install "unifypy[schema]"
 
-      - name: Install Inno Setup
+      - name: Install PyInstaller
         if: runner.os == 'Windows'
-        run: choco install innosetup --yes --no-progress
+        run: python -m pip install pyinstaller
 
-      - name: Build native installer
+      - name: Install UnifyPy
+        if: runner.os == 'macOS'
+        run: python -m pip install "unifypy[schema]"
+
+      - name: Build Windows executable with PyInstaller
+        if: runner.os == 'Windows'
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name MoScolaire
+          --add-data "resources;resources"
+          --add-data "database/migrations;database/migrations"
+          main.py
+
+      - name: Build macOS installer with UnifyPy
+        if: runner.os == 'macOS'
         run: unifypy . --config "build (Copie).json" --entry main.py --format "${{ matrix.format }}" --clean --verbose
 
-      - name: Verify architecture and stage installer
+      - name: Verify architecture and stage build artifact
         env:
           EXPECTED_ARCH: ${{ matrix.architecture }}
           PACKAGE_EXTENSION: ${{ matrix.extension }}
@@ -102,7 +115,7 @@ jobs:
           PY
         shell: bash
 
-      - name: Upload installer
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: MoScolaire-${{ matrix.platform }}-${{ matrix.architecture }}
